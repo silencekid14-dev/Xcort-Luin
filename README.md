@@ -4,6 +4,8 @@
 **Date:** 3rd Oct 2026.  
 **Author:** Xcort Team by Ars Platforms Inc. 
 
+**Get syntax highlighting at: https://github.com/silencekid14-dev/Luin-Syntax-Highlighting**
+
 **New Update Feature On v2.5:** Introduced GUI Feature(raylib connections), local pkg(Not fully extended in network), and other 40 features more, in ***src*** folder!, **Switch** feature to eliminate long if/els chains!. Thankyou!.
 
 **NOTE**: We has Ars Platforms, Inc know that we said on our youtube channel (http://youtube.com/@Ars-Platforms-Inc) about Luin IDE, it's still under building,
