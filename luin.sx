@@ -1,3 +1,0 @@
-name = ""
-ask("write name: ">>name)
-show(f"hi {name}")
