@@ -4,7 +4,7 @@
 **Date:** 17th Nov 2026.  
 **Author:** Xcort Team by Ars Platforms Inc. 
 
-**New Update Feature On v2.5:** v2.6 brings temporal cascades (`cascade` / `retro` / `commit`) and a large set of C++-inspired language features with a short Luin syntax: `switch`/`match`, `enum`, `struct`, lambdas, default arguments, inheritance, operator overloading, `with`/`defer`, optionals, generators and more. 
+**New Update Feature On v2.6:** v2.6 brings temporal cascades (`cascade` / `retro` / `commit`) and a large set of C++-inspired language features with a short Luin syntax: `switch`/`match`, `enum`, `struct`, lambdas, default arguments, inheritance, operator overloading, `with`/`defer`, optionals, generators and more. 
 
 **NOTE**: We has Ars Platforms, Inc know that we said on our youtube channel (http://youtube.com/@Ars-Platforms-Inc) about Luin IDE, it's still under building,
 It's taking longer than has expected, we are trully, sorry for people using Luin.🙏
