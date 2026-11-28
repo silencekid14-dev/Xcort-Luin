@@ -1,0 +1,9 @@
+# build output (Linux)
+bin/linux/
+*.o
+*.obj
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

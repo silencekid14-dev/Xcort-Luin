@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.cpp text
+*.h text
+*.sx text
+*.md text
+*.exe binary
+*.dll binary
+*.a binary
+*.res binary
