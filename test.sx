@@ -1,3 +1,0 @@
-import time
-show(time.now())
-show("hello how are you")
