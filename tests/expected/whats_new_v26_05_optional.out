@@ -1,0 +1,4 @@
+null works
+is_some=true unwrap=42
+none is_some=false
+either=either(1, hi)

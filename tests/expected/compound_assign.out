@@ -1,0 +1,17 @@
+4
+abc
+2.5
+[15, 18, 60]
+[11, 1, 1]
+1
+[1, 102, 3]
+7
+[1, 2, 3]
+Array index out of range: 9
+Field 'nope' not found (compound assignment needs an existing field)
+Compound assignment on a field needs a class instance
+Compound assignment on arr[i] needs an array or dict
+inside: 40 [51, 2]
+retro ran
+after: 100 [1, 2]
+10

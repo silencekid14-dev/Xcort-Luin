@@ -1,0 +1,18 @@
+5
+10
+10
+15
+16
+17
+19
+19
+1
+38
+100
+Class 'Counter' has no static member 'nothing'
+Class 'Counter' has no static field 'nothing'
+'speak' is an instance method of 'W'; call it on an instance, or declare it 'static fn'
+inside -1
+retro
+after 100
+101

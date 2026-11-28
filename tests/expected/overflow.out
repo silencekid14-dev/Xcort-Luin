@@ -1,0 +1,10 @@
+2147483647
+-2147483648
+Integer overflow in '+' (integers are 32-bit)
+Integer overflow in '*' (integers are 32-bit)
+Integer overflow in '-' (integers are 32-bit)
+Shift count must be between 0 and 31
+Shift count must be between 0 and 31
+1073741824
+-4
+Runtime error: Integer overflow in ++/-- (integers are 32-bit)

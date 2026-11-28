@@ -1,0 +1,8 @@
+caught: Division by zero
+fine
+default name: Division by zero
+Division by zero
+from function: Division by zero
+5
+inner caught
+outer caught: Undefined variable 'nothing_defined'

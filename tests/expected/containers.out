@@ -1,0 +1,22 @@
+a
+b
+c
+x=1
+y=2
+z=3
+3
+[x, y, z]
+[1, 2, 3]
+true
+true
+false
+[x, z]
+false
+[0, 1, 4, 9, 16]
+5
+6
+20000
+[1, 2, 10, 20, 100]
+inside 3 6
+retro
+after [x, z]

@@ -1,0 +1,9 @@
+10
+10
+3
+v=5 n=x len=3
+old style 5
+brace } done
+literal {braces} and 2
+nested 6
+plain text, no interpolation

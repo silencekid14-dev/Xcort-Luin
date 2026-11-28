@@ -1,0 +1,9 @@
+null
+null
+{a: 1, b: hi, c: [1, 2]}
+{a: 1, b: hi, c: [1, 2], z: true}
+{}
+some(5)
+either(1, hi)
+d is {a: 1, b: hi, c: [1, 2], z: true}
+[null, 1]

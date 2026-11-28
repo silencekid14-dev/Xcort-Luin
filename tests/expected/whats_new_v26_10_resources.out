@@ -1,0 +1,6 @@
+open demo.txt
+using demo.txt
+close demo.txt
+work
+deferred cleanup
+Division by zero

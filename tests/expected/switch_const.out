@@ -1,0 +1,7 @@
+default ok
+matched LIMIT ok
+100
+green ok
+medium 42
+A or B ok
+bind catch-all 7
