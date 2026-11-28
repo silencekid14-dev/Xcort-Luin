@@ -1,0 +1,60 @@
+# Luin v2.6 — final remaining features
+
+show("=== auto ===")
+auto n = 42
+auto s = "hi"
+show(f"auto n={n} s={s}")
+
+show("=== constexpr (treated as const) ===")
+constexpr FACT5 = 120
+show(f"FACT5={FACT5}")
+
+show("=== concepts / type annotations ===")
+fn add(a: num, b: num) {
+  rtn a + b
+}
+show(f"add(2,3)={add(2,3)}")
+
+show("=== attributes ===")
+@deprecated
+fn old_api() {
+  show("old api called")
+}
+old_api()
+
+show("=== friend ===")
+cls Box {
+  friend helper
+  fn init(v) {
+    self.v = v
+  }
+}
+show("friend declared")
+
+show("=== move ===")
+x = 10
+y = move(x)
+show(f"moved y={y} x={x}")
+
+show("=== optional ===")
+opt = some(42)
+show(f"is_some={is_some(opt)}")
+show(f"unwrap={unwrap(opt)}")
+empty = none
+show(f"none is_some={is_some(empty)}")
+
+show("=== variant / either ===")
+v = either(1, "hi")
+show(f"either={v}")
+
+show("=== fold / reduce ===")
+sum = fold([1, 2, 3, 4], 0, fn(a, b) { rtn a + b })
+show(f"fold sum={sum}")
+
+show("=== inline ===")
+inline fn twice(x) {
+  rtn x * 2
+}
+show(f"twice(5)={twice(5)}")
+
+show("=== all final features exercised ===")

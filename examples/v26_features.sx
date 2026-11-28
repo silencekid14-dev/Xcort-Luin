@@ -1,0 +1,70 @@
+# v2.6 feature smoke test (pure Luin)
+
+show("=== Luin v2.6 feature test ===")
+
+# null
+p = null
+if p == null {
+  show("null works")
+}
+
+# and / or short-circuit
+a = true
+b = false
+if a and true {
+  show("and works")
+}
+if b or true {
+  show("or works")
+}
+
+# ternary
+age = 20
+msg = age >= 18 ? "adult" : "minor"
+show(f"ternary -> {msg}")
+
+# compound assignment + ++
+x = 10
+x += 5
+show(f"x += 5 -> {x}")
+x *= 2
+show(f"x *= 2 -> {x}")
+++x
+show(f"++x -> {x}")
+
+# bitwise
+flags = 0b1010
+# note: binary literals not yet, use decimal
+flags = 10
+masked = flags & 8
+show(f"10 & 8 -> {masked}")
+shifted = flags << 1
+show(f"10 << 1 -> {shifted}")
+notf = ~flags
+show(f"~10 -> {notf}")
+
+# dictionary
+m = {"name": "Luin", "ver": 2.6}
+show(f"dict name -> {m[\"name\"]}")
+show(f"dict ver -> {m[\"ver\"]}")
+missing = m["nope"]
+if missing == null {
+  show("missing key -> null")
+}
+
+# switch multi-statement (bug fix)
+n = 2
+switch n {
+  case 2:
+    show("case 2 line 1")
+    show("case 2 line 2")
+  default:
+    show("default")
+}
+
+# random.randint alias
+import random
+r = random.randint(1, 3)
+show(f"randint -> {r}")
+
+show("=== all v2.6 core features exercised ===")

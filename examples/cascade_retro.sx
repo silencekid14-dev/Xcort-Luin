@@ -1,0 +1,60 @@
+# Temporal Cascades — cascade / retro / commit (Luin v2.6+)
+
+show("=== cascade + retro (catch-all) ===")
+
+balance = 100
+status = "OK"
+
+cascade {
+  balance = 40
+  status = "VIP"
+  show(f"inside cascade: balance={balance} status={status}")
+
+  retro {
+    show("retro: rolling back + fallback")
+    status = "PENDING_REVIEW"
+  }
+
+  # force failure
+  show(1 / 0)
+}
+
+show(f"after cascade: balance={balance} status={status}")
+# balance restored to 100, status set by retro to PENDING_REVIEW
+
+show("=== cascade + named errors ===")
+
+x = 1
+cascade {
+  x = 99
+  retro (Runtime, Division) {
+    show(f"matched error, x restored then fallback x was {x}")
+  }
+  show(1 / 0)
+}
+show(f"x after named retro = {x}")
+
+show("=== commit (keep mutations) ===")
+
+a = 0
+b = 0
+cascade {
+  a = 10
+  commit
+  b = 20
+  retro {
+    show("retro after commit: only b should roll back")
+  }
+  show(1 / 0)
+}
+show(f"a={a} (kept by commit) b={b} (rolled back)")
+
+show("=== cascade success (no rollback) ===")
+n = 5
+cascade {
+  n = 42
+  show(f"success path n={n}")
+}
+show(f"after success n={n}")
+
+show("=== temporal cascades done ===")

@@ -1,0 +1,84 @@
+# Luin v2.6 — remaining features smoke test
+
+show("=== pattern guards ===")
+n = 15
+match n {
+  case x if x > 10:
+    show(f"big: {x}")
+  case x if x > 5:
+    show(f"mid: {x}")
+  default:
+    show("small")
+}
+
+show("=== operator overloading ===")
+cls Vec {
+  fn init(x, y) {
+    self.x = x
+    self.y = y
+  }
+  fn __add__(other) {
+    rtn Vec(self.x + other.x, self.y + other.y)
+  }
+  fn __eq__(other) {
+    rtn self.x == other.x and self.y == other.y
+  }
+}
+v1 = Vec(1, 2)
+v2 = Vec(3, 4)
+v3 = v1 + v2
+show(f"Vec add -> ({v3.x}, {v3.y})")
+
+show("=== RAII with ===")
+cls File {
+  fn init(name) {
+    self.name = name
+    show(f"open {name}")
+  }
+  fn close() {
+    show(f"close {self.name}")
+  }
+}
+with File("demo.txt") as f {
+  show(f"using {f.name}")
+}
+
+show("=== defer ===")
+fn demo_defer() {
+  defer show("deferred cleanup")
+  show("work")
+}
+demo_defer()
+
+show("=== structured bindings ===")
+(a, b) = [10, 20]
+show(f"unpacked a={a} b={b}")
+
+show("=== slices ===")
+arr = [1, 2, 3, 4, 5]
+s = arr[1:4]
+show(f"slice [1:4] = {s}")
+txt = "Hello"
+show(f"slice text [1:4] = {txt[1:4]}")
+
+show("=== spaceship ===")
+cmp = 3 <=> 5
+show(f"3 <=> 5 = {cmp}")
+cmp2 = 7 <=> 7
+show(f"7 <=> 7 = {cmp2}")
+
+show("=== anonymous lambda ===")
+add = fn(a, b) {
+  rtn a + b
+}
+show(f"lambda add(2,3) = {add(2, 3)}")
+
+show("=== multi-yield generator (first yield) ===")
+fn gen() {
+  yield 1
+  yield 2
+  yield 3
+}
+show(f"gen first = {gen()}")
+
+show("=== all remaining features exercised ===")

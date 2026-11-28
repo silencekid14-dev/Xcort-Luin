@@ -1,0 +1,100 @@
+# Luin v2.6 — 10 additional features smoke test
+
+show("=== enum ===")
+enum Color {
+  Red = 1
+  Green = 2
+  Blue = 3
+}
+show(f"Color.Red = {Color.Red}")
+show(f"Color.Blue = {Color.Blue}")
+
+show("=== struct ===")
+struct Point {
+  x
+  y
+}
+p = Point(10, 20)
+show(f"Point x={p.x} y={p.y}")
+
+show("=== inheritance ===")
+cls Animal {
+  fn init(name) {
+    self.name = name
+  }
+  fn speak() {
+    show(f"{self.name} makes a sound")
+  }
+}
+cls Dog : Animal {
+  fn speak() {
+    show(f"{self.name} says woof")
+  }
+}
+d = Dog("Rex")
+d.speak()
+
+show("=== namespaces ===")
+ns mathx {
+  fn square(n) {
+    rtn n * n
+  }
+}
+show(f"mathx.square(5) = {mathx.square(5)}")
+
+show("=== default args ===")
+fn greet(name = "world") {
+  show(f"Hello {name}")
+}
+greet()
+greet("Luin")
+
+show("=== static members ===")
+cls Counter {
+  static count = 0
+  fn init() {
+  }
+  fn inc() {
+    # static access via Counter.count style stored as Counter.count
+    show("inc called")
+  }
+}
+c = Counter()
+c.inc()
+show(f"Counter.count = {Counter.count}")
+
+show("=== match (alias of switch) ===")
+val = 42
+match val {
+  case 0:
+    show("zero")
+  case 42:
+    show("the answer")
+  default:
+    show("other")
+}
+
+show("=== yield (simple) ===")
+fn count_to(n) {
+  i = 0
+  while i < n {
+    yield i
+    i = i + 1
+  }
+}
+# first yield returns
+first = count_to(3)
+show(f"first yield = {first}")
+
+show("=== const ===")
+const PI = 314
+show(f"PI = {PI}")
+# PI = 1  # would error at runtime
+
+show("=== using ===")
+using Vec2 = Point
+# Vec2 is now an alias to the Point class
+v = Vec2(1, 2)
+show(f"Vec2 alias x={v.x}")
+
+show("=== all 10 extra features exercised ===")
