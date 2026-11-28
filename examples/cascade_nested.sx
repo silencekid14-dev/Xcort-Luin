@@ -1,0 +1,82 @@
+# Temporal Cascades — field snapshots + nested cascades
+
+show("=== object field snapshot ===")
+
+cls User {
+  fn init(name, balance) {
+    self.name = name
+    self.balance = balance
+    self.status = "OK"
+  }
+}
+
+u = User("Ada", 100)
+show(f"before: {u.status} balance={u.balance}")
+
+cascade {
+  u.status = "VIP"
+  u.balance = 40
+  show(f"inside: {u.status} balance={u.balance}")
+
+  retro {
+    show("retro: fields restored, then fallback")
+    u.status = "PENDING_REVIEW"
+  }
+
+  show(1 / 0)
+}
+
+show(f"after: {u.status} balance={u.balance}")
+# balance back to 100, status = PENDING_REVIEW from retro
+
+show("=== array index snapshot ===")
+arr = [1, 2, 3]
+cascade {
+  arr[0] = 99
+  arr[1] = 98
+  retro {
+    show("array rolled back")
+  }
+  show(1 / 0)
+}
+show(f"arr after = {arr}")
+
+show("=== nested cascades ===")
+x = 0
+y = 0
+cascade outer {
+  x = 10
+  cascade inner {
+    y = 20
+    x = 30
+    retro {
+      show("inner retro only")
+    }
+    show(1 / 0)
+  }
+  # inner rolled back: y=0, x restored to 10 (outer's value at inner entry was 10)
+  show(f"after inner: x={x} y={y}")
+  commit
+  x = 50
+  show(f"after commit x={x}")
+}
+show(f"after outer: x={x} y={y}")
+
+show("=== nested: inner success, outer fail ===")
+a = 1
+b = 1
+cascade {
+  a = 2
+  cascade {
+    b = 3
+    show(f"inner ok a={a} b={b}")
+  }
+  show(f"mid a={a} b={b}")
+  retro {
+    show("outer retro")
+  }
+  show(1 / 0)
+}
+show(f"final a={a} b={b}")
+
+show("=== nested cascades + fields done ===")
