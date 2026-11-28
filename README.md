@@ -8,6 +8,7 @@
 
 **NOTE**: We has Ars Platforms, Inc know that we said on our youtube channel (http://youtube.com/@Ars-Platforms-Inc) about Luin IDE, it's still under building,
 It's taking longer than has expected, we are trully, sorry for people using Luin.🙏
+And, use our own Luin highlighting at https://github.com/silencekid14-dev/Luin-Syntax-Highlighting
 
 Luin (also known as Silex) is a modern, simple, and powerful programming language designed for both beginners and experienced developers. It combines clean syntax with powerful features, making it suitable for real-world software development.
 
