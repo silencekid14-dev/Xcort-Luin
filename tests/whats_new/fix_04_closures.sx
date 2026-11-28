@@ -1,0 +1,13 @@
+# Closures and generators in for loops
+fn make_adder(k) { rtn fn(x) { rtn x + k } }
+add5 = make_adder(5)
+show(add5(1))
+
+fn count_to(n) {
+  i = 0
+  while i < n {
+    yield i
+    i++
+  }
+}
+for v in count_to(3) { show(v) }

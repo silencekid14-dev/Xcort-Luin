@@ -1,0 +1,8 @@
+# Namespaces and modules
+ns mathx {
+  fn square(n) { rtn n * n }
+}
+show(mathx.square(5))
+
+import math
+show(math.sqrt(16))

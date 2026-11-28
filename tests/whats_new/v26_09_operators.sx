@@ -1,0 +1,17 @@
+# Ternary, compound assignment, bitwise, spaceship
+age = 20
+show(age >= 18 ? "adult" : "minor")     # ternary
+
+x = 10
+x += 5
+x *= 2
+++x
+show(x)
+
+flags = 10
+show(flags & 8)                         # bitwise: & | ^ ~ << >>
+show(flags << 1)
+show(~flags)
+
+show(3 <=> 5)                           # spaceship: -1, 0 or 1
+show(7 <=> 7)

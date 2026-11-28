@@ -1,0 +1,13 @@
+# switch / match with multiple values and guards
+day = 4
+switch day {
+  case 1, 2, 3: show("early week")
+  case 4, 5: show("almost weekend")
+  default: show("other")
+}
+n = 15
+match n {
+  case x if x > 10: show(f"big: {x}")
+  case x if x > 5: show(f"mid: {x}")
+  default: show("small")
+}

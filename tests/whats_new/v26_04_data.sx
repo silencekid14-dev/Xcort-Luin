@@ -1,0 +1,17 @@
+# enum, struct, const, auto, constexpr, using
+enum Color {
+  Red = 1
+  Green = 2
+  Blue = 3
+}
+struct Point {
+  x
+  y
+}
+p = Point(10, 20)
+const PI = 314
+auto n = 42
+constexpr LIMIT = 100
+using Vec2 = Point        # Vec2 is another name for Point
+v = Vec2(1, 2)
+show(f"{Color.Blue} {p.x},{p.y} {PI} {n} {LIMIT} {v.x}")

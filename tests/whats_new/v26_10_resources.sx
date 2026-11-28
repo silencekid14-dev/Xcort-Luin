@@ -1,0 +1,20 @@
+# with (RAII), defer, try
+cls File {
+  fn init(name) {
+    self.name = name
+    show(f"open {name}")
+  }
+  fn close() { show(f"close {self.name}") }
+}
+with File("demo.txt") as f {
+  show(f"using {f.name}")
+}
+
+fn demo_defer() {
+  defer show("deferred cleanup")
+  show("work")
+}
+demo_defer()
+
+try { show(1 / 0) }
+show(get(e))                 # message of the last error

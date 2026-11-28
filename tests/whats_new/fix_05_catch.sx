@@ -1,0 +1,7 @@
+# try / catch, string comparison, ord / chr
+import string
+try { show(1 / 0) } catch err { show(f"caught: {err}") }
+show("apple" < "banana")
+show(string.ord("A"))
+show(string.chr(98))
+show(string.to_number("42") + 1)

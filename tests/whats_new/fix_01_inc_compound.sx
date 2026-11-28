@@ -1,0 +1,21 @@
+# i++ / i-- and compound assignment on fields, slots and statics
+i = 0
+i++
+i++
+show(i)
+cls Acc {
+  static total = 0
+  fn init() { self.n = 0 }
+  fn add() {
+    self.n += 5
+    Acc.total++
+  }
+}
+a = Acc()
+a.add()
+a.add()
+show(f"{a.n} {Acc.total}")
+arr = [1, 2, 3]
+arr[0] += 10
+arr[2]++
+show(arr)

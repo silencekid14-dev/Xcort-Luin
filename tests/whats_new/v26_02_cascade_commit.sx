@@ -1,0 +1,11 @@
+# cascade: commit and named errors
+a = 0
+b = 0
+cascade {
+  a = 10
+  commit             # keep a = 10
+  b = 20
+  retro (Runtime, Division) { show("handled") }
+  show(1 / 0)
+}
+show(f"a={a} b={b}")

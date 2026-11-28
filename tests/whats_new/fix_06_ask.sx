@@ -1,0 +1,4 @@
+# ask(prompt >> variable)
+name = ""
+ask("Hello: " >> name)
+show(name)

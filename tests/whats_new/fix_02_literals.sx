@@ -1,0 +1,8 @@
+# Hex / binary / octal literals, digit separators, integer division
+show(0xFF)
+show(0b1010)
+show(0o17)
+show(1_000_000)
+show(7 // 2)         # floor division
+show(-7 // 2)
+show(7 / 2)          # / always gives a float

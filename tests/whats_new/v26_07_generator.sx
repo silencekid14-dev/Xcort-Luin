@@ -1,0 +1,10 @@
+# yield (simple generators)
+fn count_to(n) {
+  i = 0
+  while i < n {
+    yield i
+    i = i + 1
+  }
+}
+first = count_to(3)
+show(f"first yield = {first}")

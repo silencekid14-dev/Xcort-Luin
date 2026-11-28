@@ -1,0 +1,23 @@
+# Default arguments, lambdas, type annotations, fold, inline, attributes, move
+fn greet(name = "world") { show(f"Hello {name}") }
+greet()
+greet("Luin")
+
+add = fn(a, b) { rtn a + b }                  # anonymous function
+show(add(2, 3))
+
+fn typed(a: num, b: num) { rtn a * b }        # type annotations
+show(typed(4, 5))
+
+show(fold([1, 2, 3, 4], 0, fn(a, b) { rtn a + b }))   # reduce
+
+inline fn twice(x) { rtn x * 2 }              # inline hint
+show(twice(5))
+
+@deprecated                                   # attribute
+fn old_api() { show("old api called") }
+old_api()
+
+x = 10
+y = move(x)                                   # ownership hint
+show(f"y={y} x={x}")

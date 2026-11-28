@@ -1,0 +1,9 @@
+# null, some / none / either
+p = null
+if p == null { show("null works") }
+opt = some(42)
+show(f"is_some={is_some(opt)} unwrap={unwrap(opt)}")
+empty = none
+show(f"none is_some={is_some(empty)}")
+v = either(1, "hi")
+show(f"either={v}")

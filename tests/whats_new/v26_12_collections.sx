@@ -1,0 +1,12 @@
+# Dictionaries, slices, unpacking
+m = {"name": "Luin", "ver": 2.6}
+show(m["name"])
+missing = m["nope"]
+if missing == null { show("missing key -> null") }
+
+arr = [1, 2, 3, 4, 5]
+show(arr[1:4])                # slice
+txt = "Hello"
+show(txt[1:4])
+(a, b) = [10, 20]             # unpack
+show(f"a={a} b={b}")

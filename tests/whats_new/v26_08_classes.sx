@@ -1,0 +1,27 @@
+# Inheritance, override / final, operator overloading, friend
+cls Animal {
+  fn init(name) { self.name = name }
+  fn speak() { show(f"{self.name} makes a sound") }
+}
+cls Dog : Animal {
+  fn speak() override { show(f"{self.name} says woof") }
+}
+d = Dog("Rex")
+d.speak()
+
+cls Vec {
+  fn init(x, y) {
+    self.x = x
+    self.y = y
+  }
+  fn __add__(other) { rtn Vec(self.x + other.x, self.y + other.y) }
+  fn __eq__(other) { rtn self.x == other.x and self.y == other.y }
+}
+v3 = Vec(1, 2) + Vec(3, 4)
+show(f"Vec add -> ({v3.x}, {v3.y})")
+
+cls Box {
+  friend helper
+  fn init(v) { self.v = v }
+}
+show("friend declared")

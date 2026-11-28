@@ -1,0 +1,13 @@
+# Temporal cascades: cascade / retro / commit
+balance = 100
+status = "OK"
+cascade {
+  balance = 40
+  status = "VIP"
+  retro {
+    show("retro: rolled back, running fallback")
+    status = "PENDING_REVIEW"
+  }
+  show(1 / 0)        # fails -> rollback
+}
+show(f"balance={balance} status={status}")

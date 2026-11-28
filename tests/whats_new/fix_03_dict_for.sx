@@ -1,0 +1,11 @@
+# Dictionaries you can change and loop over
+import arrays
+d = {}
+d["x"] = 1
+d["y"] = 2
+d["x"] += 10
+for k in d { show(f"{k}={d[k]}") }
+show(len(d))
+show(arrays.keys(d))
+show(d)
+for ch in "abc" { show(ch) }
