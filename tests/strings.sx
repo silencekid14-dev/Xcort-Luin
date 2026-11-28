@@ -1,0 +1,20 @@
+import string
+show("apple" < "banana")
+show("b" >= "a")
+show("abc" <=> "abd")
+show("b" <=> "a")
+show("same" <=> "same")
+show("Z" < "a")
+show(string.ord("A"))
+show(string.chr(97))
+show(string.ord("é"))
+show(string.chr(233))
+show(string.to_number("42") + 1)
+show(string.to_number(" 3.5 "))
+show(string.to_number("abc"))
+show(string.to_number(""))
+c = "m"
+show(c >= "a" and c <= "z")
+digits = 0
+for ch in "a1b22c" { if ch >= "0" and ch <= "9" { digits = digits + 1 } }
+show(digits)

@@ -1,0 +1,83 @@
+cls Acc {
+  fn init() {
+    self.n = 0
+    self.s = "a"
+    self.f = 10
+  }
+  fn go() {
+    self.n += 1
+    self.n += 4
+    self.n *= 3
+    self.n -= 1
+    self.n %= 10
+    self.s += "bc"
+    self.f /= 4
+  }
+}
+a = Acc()
+a.go()
+show(a.n)
+show(a.s)
+show(a.f)
+
+arr = [10, 20, 30]
+arr[0] += 5
+arr[1] -= 2
+arr[2] *= 2
+show(arr)
+
+# index expression evaluated once
+i = 0
+fn nexti() {
+  i = i + 1
+  rtn i - 1
+}
+brr = [1, 1, 1]
+brr[nexti()] += 10
+show(brr)
+show(i)
+
+# chained object: member of member, array in member
+cls Box { fn init() { self.items = [1, 2, 3]
+                      self.inner = Acc() } }
+bx = Box()
+bx.items[1] += 100
+bx.inner.n += 7
+show(bx.items)
+show(bx.inner.n)
+
+# nested loops with compound on arrays (typical counting code)
+counts = [0, 0, 0]
+for v in [0, 1, 1, 2, 2, 2] { counts[v] += 1 }
+show(counts)
+
+# errors are reported cleanly
+try { arr[9] += 1 }
+show(get(e))
+try { a.nope += 1 }
+show(get(e))
+q = 5
+try { q.x += 1 }
+show(get(e))
+sv = "str"
+try { sv[0] += 1 }
+show(get(e))
+
+# cascade rollback must cover the new statements
+cls U { fn init() { self.b = 100 } }
+u = U()
+data = [1, 2]
+cascade {
+  u.b -= 60
+  data[0] += 50
+  show(f"inside: {u.b} {data}")
+  retro { show("retro ran") }
+  show(1 / 0)
+}
+show(f"after: {u.b} {data}")
+
+# simple variables still fine
+x = 2
+x += 3
+x *= 2
+show(x)

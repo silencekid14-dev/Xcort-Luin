@@ -1,0 +1,11 @@
+show(2147483647)
+show(-2147483647 - 1)
+try { show(2147483647 + 1) } catch m { show(m) }
+try { show(65536 * 65536) } catch m { show(m) }
+try { show(0 - 2147483647 - 2) } catch m { show(m) }
+try { show(1 << 32) } catch m { show(m) }
+try { show(1 >> 40) } catch m { show(m) }
+show(1 << 30)
+show(-8 >> 1)
+big = 2147483647
+big++

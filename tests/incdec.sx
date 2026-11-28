@@ -1,0 +1,52 @@
+i = 0
+i++
+i++
+show(i)
+i--
+show(i)
+a = i++
+show(f"{a} {i}")
+b = ++i
+show(f"{b} {i}")
+while i < 6 { i++ }
+show(i)
+arr = [5, 6, 7]
+j = 0
+arr[j++] += 10
+arr[j++]++
+show(f"{arr} {j}")
+x = 1.5
+x++
+show(x)
+cls C { fn init() { self.n = 0 }
+        fn tick() { self.n++
+                    self.n++ } }
+c = C()
+c.tick()
+show(c.n)
+d = {"k": 1}
+d["k"]++
+d["k"]++
+show(d["k"])
+z = 1
+++z
+show(z)
+q = 10
+show(q)
+# same-line rule: a bare identifier line followed by a ++y line must stay two statements
+p = 1
+p
+++p
+show(p)
+s = "text"
+try { s++ }
+show(get(e))
+cnt = 5
+cascade {
+  cnt++
+  arr[0]++
+  show(f"inside {cnt} {arr[0]}")
+  show(1 / 0)
+  retro { show("rolled back") }
+}
+show(f"after {cnt} {arr[0]}")

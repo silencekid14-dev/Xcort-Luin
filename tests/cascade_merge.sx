@@ -1,0 +1,41 @@
+a = 1
+b = 1
+cascade {
+  a = 2
+  cascade {
+    b = 3
+    show(f"inner {a} {b}")
+  }
+  show(f"mid {a} {b}")
+  retro { show("outer retro") }
+  show(1 / 0)
+}
+show(f"final {a} {b}")
+x = 1
+fn f() {
+  cascade {
+    x = 5
+    rtn 99
+    retro { show("WRONG: retro ran on rtn") }
+  }
+}
+show(f())
+show(x)
+# inner retro handles its own error, outer completes and keeps its change
+p = 1
+q = 1
+cascade {
+  p = 2
+  cascade {
+    q = 9
+    retro { show("inner retro") }
+    show(1 / 0)
+  }
+  show(f"after inner {p} {q}")
+}
+show(f"kept {p} {q}")
+# loop + sloop inside a cascade is not an error
+n = 0
+for i in [1, 2, 3, 4] { cascade { n = n + 1
+                                  if i == 2 { sloop() } } }
+show(n)

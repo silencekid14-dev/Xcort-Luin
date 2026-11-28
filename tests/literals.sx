@@ -1,0 +1,21 @@
+show(0xFF)
+show(0b1010)
+show(0o17)
+show(1_000_000)
+show(0xFF & 0x0F)
+show(0xFF_FF)
+show(7 // 2)
+show(-7 // 2)
+show(7 // -2)
+show(7.5 // 2)
+show(7 / 2)
+x = 17
+x //= 5
+show(x)
+show(6 // 3 * 2)
+try { show(1 // 0) } catch m { show(m) }
+enum Sign { Neg = -1, Zero = 0, Pos = 1 }
+show(Sign.Neg)
+enum Flags { A = 1 << 0, B = 1 << 1, C = 1 << 2, AB = 1 | 2 }
+show(Flags.C)
+show(Flags.AB)

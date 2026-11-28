@@ -1,0 +1,11 @@
+show(null)
+show(none)
+d = {"a": 1, "b": "hi", "c": [1, 2]}
+show(d)
+d["z"] = true
+show(d)
+show({})
+show(some(5))
+show(either(1, "hi"))
+show(f"d is {d}")
+show([null, 1])

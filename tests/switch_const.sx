@@ -1,0 +1,33 @@
+LIMIT = 100
+x = 5
+switch x {
+  case LIMIT: show("WRONG: matched LIMIT")
+  default: show("default ok")
+}
+x = 100
+switch x {
+  case LIMIT: show("matched LIMIT ok")
+  default: show("WRONG default")
+}
+show(LIMIT)
+enum Color { Red = 1, Green = 2 }
+c = Color.Green
+switch c {
+  case Color.Red: show("red")
+  case Color.Green: show("green ok")
+}
+y = 42
+switch y {
+  case n if n > 100: show("big")
+  case n if n > 10: show(f"medium {n}")
+  default: show("small")
+}
+A = 1
+B = 2
+switch 2 {
+  case A, B: show("A or B ok")
+  default: show("WRONG")
+}
+switch 7 {
+  case fresh: show(f"bind catch-all {fresh}")
+}

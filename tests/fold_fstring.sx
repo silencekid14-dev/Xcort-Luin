@@ -1,0 +1,12 @@
+show(fold([1, 2, 3, 4], 0, fn(a, b) { rtn a + b }))
+fn total(xs) { rtn fold(xs, 0, fn(acc, v) { rtn acc + v }) }
+show(total([5, 5]))
+show(total([1, 1, 1]))
+d = {"k": 5, "n": "x"}
+a = [1, 2, 3]
+show(f"v={d["k"]} n={d["n"]} len={len(a)}")
+show(f"old style {d[\"k\"]}")
+show(f"brace {"}"} done")
+show(f"literal {{braces}} and {a[0] + 1}")
+show(f"nested {fold(a, 0, fn(x, y) { rtn x + y })}")
+show(f"plain text, no interpolation")

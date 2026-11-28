@@ -1,0 +1,11 @@
+try { show(1 / 0) } catch err { show(f"caught: {err}") }
+try { show("fine") } catch { show("never") }
+try { show(1 / 0) } catch { show(f"default name: {e}") }
+try { show(1 / 0) }
+show(get(e))
+fn risky() { show(1 / 0) }
+try { risky() } catch m { show(f"from function: {m}") }
+z = 5
+show(z)
+try { try { show(1 / 0) } catch inner { show("inner caught") 
+                                         show(nothing_defined) } } catch outer { show(f"outer caught: {outer}") }

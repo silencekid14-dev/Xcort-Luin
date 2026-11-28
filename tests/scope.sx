@@ -1,0 +1,77 @@
+# --- 1. the bug from my report: callee must not clobber caller's local ---
+fn f(d) {
+  i = d
+  if d > 0 { f(d - 1) }
+  rtn i
+}
+show(f(2))
+show(f(5))
+
+# --- 2. same local name in caller and callee ---
+fn inner() {
+  x = 99
+  rtn x
+}
+fn outer() {
+  x = 1
+  y = inner()
+  rtn x
+}
+show(outer())
+
+# --- 3. recursion that needs per-call locals (fib with temp) ---
+fn fib(n) {
+  if n < 2 { rtn n }
+  a = fib(n - 1)
+  b = fib(n - 2)
+  rtn a + b
+}
+show(fib(15))
+
+# --- 4. globals still readable from functions ---
+G = 10
+fn readg() { rtn G + 1 }
+show(readg())
+
+# --- 5. globals can still be updated from functions (unchanged behaviour) ---
+counter = 0
+fn bump() { counter = counter + 1 }
+bump()
+bump()
+show(counter)
+
+# --- 6. methods: self works, recursion through methods keeps locals ---
+cls Node {
+  fn init(v) { self.v = v }
+  fn depth(n) {
+    t = n
+    if n > 0 { self.depth(n - 1) }
+    rtn t
+  }
+}
+nd = Node(1)
+show(nd.depth(3))
+
+# --- 7. error inside a function, caught by try: the stack must be clean afterwards ---
+fn boom() {
+  local1 = 5
+  show(1 / 0)
+}
+try { boom() }
+show(f"caught: {get(e)}")
+z = 123
+show(z)
+fn after() { rtn "after ok" }
+show(after())
+
+# --- 8. error in a constructor / default arg path, caught ---
+cls Bad { fn init() { show(1 / 0) } }
+try { b = Bad() }
+w = 7
+show(w)
+
+# --- 9. defaults + recursion + params shadow globals ---
+n = 1000
+fn sq(n) { rtn n * n }
+show(sq(4))
+show(n)

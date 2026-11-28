@@ -1,0 +1,44 @@
+cls Counter {
+  static count = 5
+  static fn make() { rtn Counter.count * 2 }
+  static fn bump() { Counter.count += 1
+                     rtn Counter.count }
+  fn init() { Counter.count++ }
+}
+show(Counter.count)
+show(Counter.make())
+Counter.count = 10
+show(Counter.count)
+Counter.count += 5
+show(Counter.count)
+Counter.count++
+show(Counter.count)
+show(Counter.bump())
+o = Counter()
+o2 = Counter()
+show(Counter.count)
+cls Sub : Counter { static extra = 1 }
+show(Sub.count)
+show(Sub.extra)
+show(Sub.make())
+Sub.count = 100
+show(Counter.count)
+try { show(Counter.nothing) }
+show(get(e))
+try { Counter.nothing = 1 }
+show(get(e))
+cls W { fn speak() { rtn 1 } }
+try { W.speak() }
+show(get(e))
+# cascade rollback of a static write
+cascade {
+  Counter.count = -1
+  show(f"inside {Counter.count}")
+  show(1 / 0)
+  retro { show("retro") }
+}
+show(f"after {Counter.count}")
+# static state used from inside a function (scoping + statics together)
+fn viaFn() { Counter.count = Counter.count + 1
+             rtn Counter.count }
+show(viaFn())

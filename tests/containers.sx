@@ -1,0 +1,39 @@
+import arrays
+for ch in "abc" { show(ch) }
+d = {}
+d["x"] = 1
+d["y"] = 2
+d["z"] = 3
+for k in d { show(f"{k}={d[k]}") }
+show(len(d))
+show(arrays.keys(d))
+show(arrays.values(d))
+show(arrays.has_key(d, "y"))
+show(arrays.remove_key(d, "y"))
+show(arrays.remove_key(d, "y"))
+show(arrays.keys(d))
+show(arrays.has_key(d, "y"))
+a = []
+i = 0
+while i < 5 { arrays.append(a, i * i)
+              i++ }
+show(a)
+b = arrays.push(a, 99)
+show(len(a))
+show(len(b))
+big = []
+n = 0
+while n < 20000 { arrays.append(big, n)
+                  n++ }
+show(len(big))
+xs = [1, 2]
+for x in xs { if len(xs) < 5 { arrays.append(xs, x * 10) } }
+show(xs)
+cascade {
+  d["w"] = 4
+  arrays.append(a, 123)
+  show(f"inside {len(d)} {len(a)}")
+  show(1 / 0)
+  retro { show("retro") }
+}
+show(f"after {arrays.keys(d)}")

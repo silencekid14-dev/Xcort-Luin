@@ -1,0 +1,44 @@
+m = {"a": 1}
+m["b"] = 2
+m["a"] = 10
+show(m["a"])
+show(m["b"])
+m["a"] += 5
+show(m["a"])
+m["b"]++
+show(m["b"])
+m[3] = "three"
+show(m[3])
+show(m["missing"])
+try { m["nokey"] += 1 }
+show(get(e))
+alias = m
+alias["z"] = 26
+show(m["z"])
+cls Reg { fn init() { self.t = {"x": 0} }
+          fn put(k, v) { self.t[k] = v }
+          fn hit(k) { self.t[k] += 1 } }
+r = Reg()
+r.put("y", 5)
+r.hit("y")
+r.hit("x")
+show(r.t["y"])
+show(r.t["x"])
+fn fill(d) { d["filled"] = true }
+fill(m)
+show(m["filled"])
+words = {}
+for w in ["a", "b", "a", "a"] {
+  if m == null { show("never") }
+  words[w] = 0
+}
+for w in ["a", "b", "a", "a"] { words[w] += 1 }
+show(f"{words[\"a\"]} {words[\"b\"]}")
+cascade {
+  m["a"] = -1
+  m["new"] = 1
+  show(f"inside {m[\"a\"]} {m[\"new\"]}")
+  show(1 / 0)
+  retro { show("retro") }
+}
+show(f"after {m[\"a\"]} {m[\"new\"]}")

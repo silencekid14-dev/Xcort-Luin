@@ -1,0 +1,28 @@
+import arrays
+fn mk() { rtn fn(a, b) { rtn a + b } }
+g1 = mk()
+g2 = mk()
+g3 = mk()
+show(g1(1, 2))
+show(g2(10, 20))
+show(g3(5, 5))
+show(g1(7, 7))
+fn adder() { rtn fn(n) { rtn n + 1 } }
+total = 0
+for k in [1, 2, 3] {
+  f = adder()
+  total = total + f(k)
+}
+show(total)
+fns = []
+for k in [1, 2, 3] { fns = arrays.push(fns, fn(v) { rtn v * 2 }) }
+show(fns[0](4))
+show(fns[2](5))
+fn apply(f, x) { rtn f(x) }
+fn runit() { rtn apply(fn(y) { rtn y * y }, 6) }
+show(runit())
+show(runit())
+show(runit())
+dflt = fn(a, b = 10) { rtn a + b }
+show(dflt(1))
+show(dflt(1, 2))

@@ -1,0 +1,8 @@
+fn pair() { rtn [1, 2] }
+pair()
+(p, q) = [10, 20]
+show(p + q)
+v = pair()
+a = 3
+b = 4
+show(a + b)

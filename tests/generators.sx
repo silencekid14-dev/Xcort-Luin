@@ -1,0 +1,22 @@
+fn count_to(n) {
+  i = 0
+  while i < n {
+    yield i
+    i++
+  }
+}
+for v in count_to(4) { show(v) }
+first = count_to(4)
+show(first)
+fn g() {
+  try { yield 7 }
+  show("after try")
+}
+show(g())
+for v in g() { show(v) }
+fn words() { yield "a"
+             yield "b" }
+for w in words() { show(w) }
+fn none_yielded() { x = 1 }
+for z in none_yielded() { show("never") }
+show("done")
