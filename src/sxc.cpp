@@ -1,3 +1,4 @@
+#include <unordered_map>
 #include "sxc.h"
 #include "Lexer.h"
 #include <fstream>
@@ -48,16 +49,27 @@ bool writeSxc(const std::string& path, const std::vector<Token>& tokens) {
     out.write(SXC_MAGIC, 8);
     writeU32(out, SXC_VERSION);
 
-    // Do not write the final END_OF_FILE token; the loader will re-append it.
+    // v2: a table of the token type NAMES used in this file; records refer to table slots.
+    // (Raw enum numbers broke compiled files whenever a keyword was added in the middle.)
+    std::vector<std::string> names;
+    std::unordered_map<std::string, uint16_t> slotOf;
     uint32_t count = 0;
     for (const auto& t : tokens) {
-        if (t.type != TokenType::END_OF_FILE) ++count;
+        if (t.type == TokenType::END_OF_FILE) continue;   // the loader re-appends it
+        ++count;
+        std::string n = tokenTypeToString(t.type);
+        if (!slotOf.count(n)) { slotOf[n] = static_cast<uint16_t>(names.size()); names.push_back(n); }
     }
-    writeU32(out, count);
+    writeU16(out, static_cast<uint16_t>(names.size()));
+    for (const auto& n : names) {
+        writeU16(out, static_cast<uint16_t>(n.size()));
+        out.write(n.data(), static_cast<std::streamsize>(n.size()));
+    }
 
+    writeU32(out, count);
     for (const auto& t : tokens) {
         if (t.type == TokenType::END_OF_FILE) continue;
-        writeU16(out, static_cast<uint16_t>(t.type));
+        writeU16(out, slotOf[tokenTypeToString(t.type)]);
         writeU32(out, static_cast<uint32_t>(t.line));
         writeU32(out, static_cast<uint32_t>(t.lexeme.size()));
         out.write(t.lexeme.data(), static_cast<std::streamsize>(t.lexeme.size()));
@@ -75,8 +87,26 @@ std::vector<Token> readSxc(const std::string& path) {
         throw std::runtime_error("sxc: bad magic in '" + path + "'");
 
     uint32_t version = readU32(in);
-    if (version != SXC_VERSION)
-        throw std::runtime_error("sxc: unsupported version " + std::to_string(version));
+    if (version != 1 && version != 2)
+        throw std::runtime_error("sxc: unsupported version " + std::to_string(version) +
+                                 " (recompile the .sx with this Luin)");
+
+    // v2: slot -> token type, resolved BY NAME. v1: records hold the raw enum number (the
+    // numbering of every pre-existing token is unchanged, so old files still load).
+    std::vector<TokenType> slotType;
+    if (version == 2) {
+        uint16_t nNames = readU16(in);
+        for (uint16_t i = 0; i < nNames; ++i) {
+            uint16_t len = readU16(in);
+            std::string n(len, '\0');
+            if (len > 0) in.read(&n[0], static_cast<std::streamsize>(len));
+            if (!in) throw std::runtime_error("sxc: truncated token table");
+            TokenType t;
+            if (!tokenTypeFromString(n, t))
+                throw std::runtime_error("sxc: unknown token type '" + n + "' (compiled by a newer Luin? recompile the .sx)");
+            slotType.push_back(t);
+        }
+    }
 
     uint32_t count = readU32(in);
     std::vector<Token> tokens;
@@ -91,7 +121,14 @@ std::vector<Token> readSxc(const std::string& path) {
             in.read(&lexeme[0], static_cast<std::streamsize>(len));
             if (!in) throw std::runtime_error("sxc: truncated lexeme data");
         }
-        tokens.emplace_back(static_cast<TokenType>(typeRaw), std::move(lexeme), static_cast<int>(line));
+        TokenType type;
+        if (version == 2) {
+            if (typeRaw >= slotType.size()) throw std::runtime_error("sxc: corrupt token record");
+            type = slotType[typeRaw];
+        } else {
+            type = static_cast<TokenType>(typeRaw);
+        }
+        tokens.emplace_back(type, std::move(lexeme), static_cast<int>(line));
     }
 
     // Always terminate with EOF so the Parser sees a complete stream.

@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -74,15 +75,24 @@ static int runSxcFile(const std::string& filename) {
 int main(int argc, char* argv[]) {
     // Version / update notice (network at most once per hour; silent on failure).
     // Printed to stderr so it does not mix with normal program stdout.
-    luin::checkForUpdates();
+    // Opt out with  --no-update-check  or the environment variable LUIN_NO_UPDATE_CHECK=1.
+    {
+        bool skip = false;
+        const char* envv = std::getenv("LUIN_NO_UPDATE_CHECK");
+        if (envv && *envv && std::strcmp(envv, "0") != 0) skip = true;
+        for (int i = 1; i < argc; ++i)
+            if (std::strcmp(argv[i], "--no-update-check") == 0) skip = true;
+        if (!skip) luin::checkForUpdates();
+    }
 
     if (argc < 2) {
         std::cerr << "Luin v" << luin::LUIN_VERSION << "\n"
                   << "Usage:\n"
-                  << "  Luin_2.5 <file.sx> [more.sx ...]\n"
-                  << "  Luin_2.5 <file.sx> -b          # compile to <file.sxc>\n"
-                  << "  Luin_2.5 <file.sxc> -r         # run compiled form\n"
-                  << "  Luin_2.5 <file.sxc>            # also runs .sxc directly\n";
+                  << "  Luin_v2.6 <file.sx> [more.sx ...]\n"
+                  << "  Luin_v2.6 <file.sx> -b          # compile to <file.sxc>\n"
+                  << "  Luin_v2.6 <file.sxc> -r         # run compiled form\n"
+                  << "  Luin_v2.6 <file.sxc>            # also runs .sxc directly\n"
+                  << "  Add --no-update-check (or set LUIN_NO_UPDATE_CHECK=1) to skip the version check.\n";
         return 1;
     }
 
@@ -97,6 +107,8 @@ int main(int argc, char* argv[]) {
             doBuild = true;
         } else if (arg == "-r" || arg == "--run") {
             doRunCompiled = true;
+        } else if (arg == "--no-update-check") {
+            // handled above (skips the once-an-hour version check)
         } else if (arg[0] == '-') {
             std::cerr << "Unknown option: " << arg << "\n";
             return 1;

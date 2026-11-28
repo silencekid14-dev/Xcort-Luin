@@ -33,7 +33,7 @@ std::shared_ptr<Module> createRandomModule() {
     auto mod = std::make_shared<Module>();
     mod->name = "random";
 
-    mod->members["int"] = makeNative("int", [](std::vector<Value>& args) -> Value {
+    auto randomInt = makeNative("int", [](std::vector<Value>& args) -> Value {
         if (args.size() != 2)
             throw std::runtime_error("random.int() expects 2 arguments (min, max)");
         int lo = asInt(args[0], "int");
@@ -42,6 +42,8 @@ std::shared_ptr<Module> createRandomModule() {
         std::uniform_int_distribution<int> dist(lo, hi);
         return dist(engine());
     });
+    mod->members["int"] = randomInt;
+    mod->members["randint"] = randomInt;  // v2.6 alias
 
     mod->members["float"] = makeNative("float", [](std::vector<Value>& args) -> Value {
         std::uniform_real_distribution<double> dist(0.0, 1.0);

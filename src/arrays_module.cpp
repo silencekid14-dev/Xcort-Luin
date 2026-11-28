@@ -55,6 +55,47 @@ std::shared_ptr<Module> createArraysModule() {
     auto mod = std::make_shared<Module>();
     mod->name = "arrays";
 
+    // In-place append: O(1), returns the same array. (push() returns a COPY, so building an
+    // array of n items with push() in a loop costs O(n^2); use append() for that.)
+    mod->members["append"] = makeNative("append", [](std::vector<Value>& args) -> Value {
+        if (args.size() != 2) throw std::runtime_error("arrays.append() expects 2 arguments (array, value)");
+        auto arr = arrArg(args, 0, "append");
+        arr->elements.push_back(args[1]);
+        return arr;
+    });
+
+    // ---- dict helpers (dicts keep insertion order) ----
+    auto dictArg = [](const std::vector<Value>& args, size_t i, const std::string& fn) {
+        if (i >= args.size() || !std::holds_alternative<std::shared_ptr<ValueDict>>(args[i]))
+            throw std::runtime_error("arrays." + fn + "(): argument " + std::to_string(i + 1) + " must be a dict");
+        return std::get<std::shared_ptr<ValueDict>>(args[i]);
+    };
+    auto keyOf = [](const Value& k) -> std::string {
+        if (std::holds_alternative<std::string>(k)) return std::get<std::string>(k);
+        if (std::holds_alternative<int>(k)) return std::to_string(std::get<int>(k));
+        throw std::runtime_error("dict key must be a string or an integer");
+    };
+    mod->members["keys"] = makeNative("keys", [dictArg](std::vector<Value>& args) -> Value {
+        auto d = dictArg(args, 0, "keys");
+        auto out = std::make_shared<ValueArray>();
+        for (const auto& k : d->order) out->elements.push_back(k);
+        return out;
+    });
+    mod->members["values"] = makeNative("values", [dictArg](std::vector<Value>& args) -> Value {
+        auto d = dictArg(args, 0, "values");
+        auto out = std::make_shared<ValueArray>();
+        for (const auto& k : d->order) out->elements.push_back(d->entries.at(k));
+        return out;
+    });
+    mod->members["has_key"] = makeNative("has_key", [dictArg, keyOf](std::vector<Value>& args) -> Value {
+        if (args.size() != 2) throw std::runtime_error("arrays.has_key() expects 2 arguments (dict, key)");
+        return Value(dictArg(args, 0, "has_key")->entries.count(keyOf(args[1])) > 0);
+    });
+    mod->members["remove_key"] = makeNative("remove_key", [dictArg, keyOf](std::vector<Value>& args) -> Value {
+        if (args.size() != 2) throw std::runtime_error("arrays.remove_key() expects 2 arguments (dict, key)");
+        return Value(dictArg(args, 0, "remove_key")->erase(keyOf(args[1])));
+    });
+
     mod->members["push"] = makeNative("push", [](std::vector<Value>& args) -> Value {
         if (args.size() != 2) throw std::runtime_error("arrays.push() expects 2 arguments (array, value)");
         auto src = arrArg(args, 0, "push");

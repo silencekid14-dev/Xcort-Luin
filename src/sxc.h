@@ -23,7 +23,7 @@ namespace luin {
 // This is the "instructions that Luin understands" the user requested.
 
 constexpr const char* SXC_MAGIC = "LUINSXC1";
-constexpr uint32_t SXC_VERSION = 1;
+constexpr uint32_t SXC_VERSION = 2;   // v2: token TYPE NAMES are stored (v1 stored raw enum numbers; still readable)
 
 // Serialize a token vector produced by the Lexer into a .sxc file.
 // Returns true on success.

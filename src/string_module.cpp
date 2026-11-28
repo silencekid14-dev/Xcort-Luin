@@ -1,3 +1,6 @@
+#include <cerrno>
+#include <climits>
+#include <cstdlib>
 #include "string_module.h"
 #include <algorithm>
 #include <cctype>
@@ -32,6 +35,48 @@ void requireArgCount(const std::vector<Value>& args, size_t n, const std::string
 std::shared_ptr<Module> createStringModule() {
     auto mod = std::make_shared<Module>();
     mod->name = "string";
+
+    // ord("A") -> 65 (first character, UTF-8 aware); chr(65) -> "A"
+    mod->members["ord"] = makeNative("ord", [](std::vector<Value>& args) -> Value {
+        requireArgCount(args, 1, "ord");
+        const std::string& s = strArg(args, 0, "ord");
+        if (s.empty()) throw std::runtime_error("string.ord(): empty string");
+        unsigned char c = static_cast<unsigned char>(s[0]);
+        int len = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : (c >> 3) == 0x1E ? 4 : 1;
+        if (len == 1 || s.size() < static_cast<size_t>(len)) return static_cast<int>(c);
+        int cp = c & (0xFF >> (len + 1));
+        for (int i = 1; i < len; ++i) cp = (cp << 6) | (static_cast<unsigned char>(s[i]) & 0x3F);
+        return cp;
+    });
+    mod->members["chr"] = makeNative("chr", [](std::vector<Value>& args) -> Value {
+        requireArgCount(args, 1, "chr");
+        if (!std::holds_alternative<int>(args[0]))
+            throw std::runtime_error("string.chr(): argument must be an integer");
+        int cp = std::get<int>(args[0]);
+        if (cp < 0 || cp > 0x10FFFF) throw std::runtime_error("string.chr(): code point out of range");
+        std::string out;
+        if (cp < 0x80) out += static_cast<char>(cp);
+        else if (cp < 0x800) { out += static_cast<char>(0xC0 | (cp >> 6)); out += static_cast<char>(0x80 | (cp & 0x3F)); }
+        else if (cp < 0x10000) { out += static_cast<char>(0xE0 | (cp >> 12)); out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); out += static_cast<char>(0x80 | (cp & 0x3F)); }
+        else { out += static_cast<char>(0xF0 | (cp >> 18)); out += static_cast<char>(0x80 | ((cp >> 12) & 0x3F)); out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); out += static_cast<char>(0x80 | (cp & 0x3F)); }
+        return out;
+    });
+    // to_number("42") -> 42, to_number("3.5") -> 3.5, anything else -> null
+    mod->members["to_number"] = makeNative("to_number", [](std::vector<Value>& args) -> Value {
+        requireArgCount(args, 1, "to_number");
+        std::string s = strArg(args, 0, "to_number");
+        size_t b = s.find_first_not_of(" \t\r\n"), e = s.find_last_not_of(" \t\r\n");
+        if (b == std::string::npos) return NullType{};
+        s = s.substr(b, e - b + 1);
+        char* end = nullptr;
+        errno = 0;
+        long iv = std::strtol(s.c_str(), &end, 10);
+        if (*end == '\0' && errno == 0 && iv >= INT_MIN && iv <= INT_MAX) return static_cast<int>(iv);
+        errno = 0;
+        double dv = std::strtod(s.c_str(), &end);
+        if (*end == '\0' && errno == 0 && s.find_first_of("xXnN") == std::string::npos) return dv;
+        return NullType{};
+    });
 
     mod->members["upper"] = makeNative("upper", [](std::vector<Value>& args) -> Value {
         requireArgCount(args, 1, "upper");

@@ -1,4 +1,5 @@
 #include "Lexer.h"
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 
@@ -35,16 +36,48 @@ void Lexer::scanToken() {
         case ')': addToken(TokenType::RIGHT_PAREN);   break;
         case ':': addToken(TokenType::COLON);         break;
         case ',': addToken(TokenType::COMMA);         break;
-        case '%': addToken(TokenType::PERCENT);       break;
-        case '+': addToken(TokenType::PLUS);          break;
-        case '-': addToken(TokenType::MINUS);         break;
-        case '*': addToken(TokenType::STAR);          break;
-        case '/': addToken(TokenType::SLASH);         break;
         case '{': addToken(TokenType::LEFT_BRACE);    break;
         case '}': addToken(TokenType::RIGHT_BRACE);   break;
         case '[': addToken(TokenType::LEFT_BRACKET);  break;
         case ']': addToken(TokenType::RIGHT_BRACKET); break;
         case '.': addToken(TokenType::DOT);           break;
+        case '?': addToken(TokenType::QUESTION);      break;
+        case '@': addToken(TokenType::AT);            break;
+        case '~': addToken(TokenType::TILDE);         break;
+        case '^': addToken(TokenType::CARET);         break;
+        case '&': addToken(TokenType::AMPERSAND);     break;
+        case '|': addToken(TokenType::PIPE);          break;
+
+        case '%':
+            if (match('=')) addToken(TokenType::PERCENT_EQUAL, "%=");
+            else            addToken(TokenType::PERCENT, "%");
+            break;
+
+        case '+':
+            if (match('+'))      addToken(TokenType::PLUS_PLUS, "++");
+            else if (match('=')) addToken(TokenType::PLUS_EQUAL, "+=");
+            else                 addToken(TokenType::PLUS, "+");
+            break;
+
+        case '-':
+            if (match('-'))      addToken(TokenType::MINUS_MINUS, "--");
+            else if (match('=')) addToken(TokenType::MINUS_EQUAL, "-=");
+            else                 addToken(TokenType::MINUS, "-");
+            break;
+
+        case '*':
+            if (match('=')) addToken(TokenType::STAR_EQUAL, "*=");
+            else            addToken(TokenType::STAR, "*");
+            break;
+
+        case '/':
+            if (match('/')) {
+                if (match('=')) addToken(TokenType::SLASH_SLASH_EQUAL, "//=");
+                else            addToken(TokenType::SLASH_SLASH, "//");
+            }
+            else if (match('=')) addToken(TokenType::SLASH_EQUAL, "/=");
+            else                 addToken(TokenType::SLASH, "/");
+            break;
 
         case '=':
             if (match('=')) addToken(TokenType::EQUAL_EQUAL, "==");
@@ -53,18 +86,24 @@ void Lexer::scanToken() {
 
         case '>':
             if (match('='))      addToken(TokenType::GREATER_EQUAL, ">=");
-            else if (match('>')) addToken(TokenType::STREAM_IN, ">>");
+            else if (match('>')) addToken(TokenType::STREAM_IN, ">>"); // ask >> and bitwise >>
             else                 addToken(TokenType::GREATER, ">");
             break;
 
         case '<':
-            if (match('=')) addToken(TokenType::LESS_EQUAL, "<=");
-            else            addToken(TokenType::LESS, "<");
+            if (match('=')) {
+                if (match('>')) addToken(TokenType::SPACESHIP, "<=>");
+                else            addToken(TokenType::LESS_EQUAL, "<=");
+            } else if (match('<')) {
+                addToken(TokenType::LESS_LESS, "<<");
+            } else {
+                addToken(TokenType::LESS, "<");
+            }
             break;
 
         case '!':
             if (match('=')) addToken(TokenType::BANG_EQUAL, "!=");
-            else            addToken(TokenType::UNKNOWN, "!");
+            else            addToken(TokenType::BANG, "!");
             break;
 
         case '"': stringLiteral(); break;
@@ -133,15 +172,43 @@ void Lexer::stringLiteral() {
 void Lexer::fStringLiteral() {
     advance(); // the opening '"'
 
-    while (peek() != '"' && !isAtEnd()) {
-        if (peek() == '\\' && !isAtEnd()) {
+    // Inside {...} a '"' starts a nested string (so f"{d["k"]}" and f"{"}"}" work) and braces
+    // nest. Old style f"{d[\"k\"]}" keeps working because the backslash rule runs first.
+    int depth = 0;
+    while (!isAtEnd()) {
+        char ch = peek();
+        if (ch == '\\') {
             advance(); // consume the backslash
             if (isAtEnd()) break;
             if (peek() == '\n') m_line++;
             advance();
             continue;
         }
-        if (peek() == '\n') m_line++;
+        if (depth == 0) {
+            if (ch == '"') break;                                    // end of the f-string
+            if (ch == '{') {
+                if (peekNext() == '{') { advance(); advance(); continue; }   // '{{' literal
+                depth = 1; advance(); continue;
+            }
+        } else {
+            if (ch == '"') {
+                // nested string literal: skip to its closing quote on this line; if there is
+                // none, treat this quote as the end of the f-string (old behaviour).
+                size_t save = m_current;
+                int saveLine = m_line;
+                advance();
+                while (!isAtEnd() && peek() != '"' && peek() != '\n') {
+                    if (peek() == '\\') { advance(); if (isAtEnd()) break; }
+                    advance();
+                }
+                if (!isAtEnd() && peek() == '"') { advance(); continue; }
+                m_current = save; m_line = saveLine;
+                break;
+            }
+            if (ch == '{') depth++;
+            else if (ch == '}') depth--;
+        }
+        if (ch == '\n') m_line++;
         advance();
     }
 
@@ -182,7 +249,39 @@ std::string Lexer::unescape(const std::string& raw) {
 }
 
 void Lexer::numberLiteral() {
-    while (std::isdigit(static_cast<unsigned char>(peek()))) {
+    // 0x1F (hex), 0b1010 (binary), 0o17 (octal). The token keeps a plain decimal lexeme,
+    // so the parser needs no changes. A prefix only counts when a valid digit follows it.
+    if (m_source[m_start] == '0') {
+        char p = peek();
+        int base = 0;
+        if (p == 'x' || p == 'X') base = 16;
+        else if (p == 'b' || p == 'B') base = 2;
+        else if (p == 'o' || p == 'O') base = 8;
+        if (base != 0) {
+            auto digitVal = [](char ch) -> int {
+                if (ch >= '0' && ch <= '9') return ch - '0';
+                if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
+                if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+                return 99;
+            };
+            if (digitVal(peekNext()) < base) {
+                advance(); // x / b / o
+                unsigned long long value = 0;
+                bool tooBig = false;
+                while (digitVal(peek()) < base || peek() == '_') {
+                    char ch = advance();
+                    if (ch == '_') continue;                       // 0xFF_FF digit separator
+                    value = value * base + digitVal(ch);
+                    if (value > 2147483647ULL) tooBig = true;
+                }
+                addToken(TokenType::NUMBER, tooBig ? std::string("99999999999")   // parser reports "too large"
+                                                   : std::to_string(value));
+                return;
+            }
+        }
+    }
+
+    while (std::isdigit(static_cast<unsigned char>(peek())) || peek() == '_') {
         advance();
     }
 
@@ -190,12 +289,14 @@ void Lexer::numberLiteral() {
     if (peek() == '.' && std::isdigit(static_cast<unsigned char>(peekNext()))) {
         isFloat = true;
         advance(); // consume '.'
-        while (std::isdigit(static_cast<unsigned char>(peek()))) {
+        while (std::isdigit(static_cast<unsigned char>(peek())) || peek() == '_') {
             advance();
         }
     }
 
-    addToken(isFloat ? TokenType::FLOAT : TokenType::NUMBER);
+    std::string text = m_source.substr(m_start, m_current - m_start);
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());   // 1_000_000
+    addToken(isFloat ? TokenType::FLOAT : TokenType::NUMBER, text);
 }
 
 void Lexer::identifierOrKeyword() {
@@ -224,6 +325,35 @@ void Lexer::identifierOrKeyword() {
     else if (lexeme == "switch") addToken(TokenType::KEYWORD_SWITCH, lexeme);
     else if (lexeme == "case")  addToken(TokenType::KEYWORD_CASE, lexeme);
     else if (lexeme == "default") addToken(TokenType::KEYWORD_DEFAULT, lexeme);
+    else if (lexeme == "const") addToken(TokenType::KEYWORD_CONST, lexeme);
+    else if (lexeme == "and")   addToken(TokenType::KEYWORD_AND, lexeme);
+    else if (lexeme == "or")    addToken(TokenType::KEYWORD_OR, lexeme);
+    else if (lexeme == "null")  addToken(TokenType::KEYWORD_NULL, lexeme);
+    else if (lexeme == "enum")  addToken(TokenType::KEYWORD_ENUM, lexeme);
+    else if (lexeme == "struct") addToken(TokenType::KEYWORD_STRUCT, lexeme);
+    else if (lexeme == "ns")    addToken(TokenType::KEYWORD_NS, lexeme);
+    else if (lexeme == "match") addToken(TokenType::KEYWORD_MATCH, lexeme);
+    else if (lexeme == "yield") addToken(TokenType::KEYWORD_YIELD, lexeme);
+    else if (lexeme == "using") addToken(TokenType::KEYWORD_USING, lexeme);
+    else if (lexeme == "static") addToken(TokenType::KEYWORD_STATIC, lexeme);
+    else if (lexeme == "override") addToken(TokenType::KEYWORD_OVERRIDE, lexeme);
+    else if (lexeme == "final") addToken(TokenType::KEYWORD_FINAL, lexeme);
+    else if (lexeme == "with")  addToken(TokenType::KEYWORD_WITH, lexeme);
+    else if (lexeme == "defer") addToken(TokenType::KEYWORD_DEFER, lexeme);
+    else if (lexeme == "as")    addToken(TokenType::KEYWORD_AS, lexeme);
+    else if (lexeme == "auto")  addToken(TokenType::KEYWORD_AUTO, lexeme);
+    else if (lexeme == "constexpr") addToken(TokenType::KEYWORD_CONSTEXPR, lexeme);
+    else if (lexeme == "inline") addToken(TokenType::KEYWORD_INLINE, lexeme);
+    else if (lexeme == "friend") addToken(TokenType::KEYWORD_FRIEND, lexeme);
+    else if (lexeme == "move")  addToken(TokenType::KEYWORD_MOVE, lexeme);
+    else if (lexeme == "some")  addToken(TokenType::KEYWORD_SOME, lexeme);
+    else if (lexeme == "none")  addToken(TokenType::KEYWORD_NONE, lexeme);
+    else if (lexeme == "either") addToken(TokenType::KEYWORD_EITHER, lexeme);
+    else if (lexeme == "fold")  addToken(TokenType::KEYWORD_FOLD, lexeme);
+    else if (lexeme == "cascade") addToken(TokenType::KEYWORD_CASCADE, lexeme);
+    else if (lexeme == "retro") addToken(TokenType::KEYWORD_RETRO, lexeme);
+    else if (lexeme == "commit") addToken(TokenType::KEYWORD_COMMIT, lexeme);
+    else if (lexeme == "unsafe") addToken(TokenType::KEYWORD_UNSAFE, lexeme);
     else if (lexeme == "true")  addToken(TokenType::KW_TRUE, lexeme);
     else if (lexeme == "false") addToken(TokenType::KW_FALSE, lexeme);
     else                        addToken(TokenType::IDENTIFIER, lexeme);

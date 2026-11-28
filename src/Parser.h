@@ -45,6 +45,16 @@ private:
     std::unique_ptr<Stmt> parseClassStmt();
     std::unique_ptr<Stmt> parseTryStmt();
     std::unique_ptr<Stmt> parseImportStmt();
+    std::unique_ptr<Stmt> parseEnumStmt();
+    std::unique_ptr<Stmt> parseStructStmt();
+    std::unique_ptr<Stmt> parseNamespaceStmt();
+    std::unique_ptr<Stmt> parseUsingStmt();
+    std::unique_ptr<Stmt> parseYieldStmt();
+    std::unique_ptr<Stmt> parseConstStmt();
+    std::unique_ptr<Stmt> parseWithStmt();
+    std::unique_ptr<Stmt> parseDeferStmt();
+    std::unique_ptr<Expr> parseLambdaExpr();
+    std::unique_ptr<Stmt> parseCascadeStmt();
 
     // Expression handling
     std::unique_ptr<Expr> parseExpression();
@@ -61,6 +71,7 @@ private:
 
     std::vector<Token> m_tokens;
     size_t m_current = 0;
+    bool m_errorReported = false;   // a detailed '[line N] Error at ...' was already printed
 };
 
 } // namespace luin
