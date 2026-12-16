@@ -12,6 +12,13 @@ And, use our own Luin highlighting at https://github.com/silencekid14-dev/Luin-S
 
 Luin (also known as Silex) is a modern, simple, and powerful programming language designed for both beginners and experienced developers. It combines clean syntax with powerful features, making it suitable for real-world software development.
 
+**Community & Contributing**
+
+Luin is licensed under GNU AGPLv3, and contributions, bug reports, and feature ideas are always welcome.
+ > Join the Ars Platforms, Inc Discord: https://discord.gg/9W97Zrnshk (ask questions, report bugs, or chat with us)
+ > Contribute on GitHub: Fork the repo, test your changes against tests/run_tests.sh, and open a Pull Request!
+
+
 ## Goals & Vision
 
 Luin aims to be a **versatile general-purpose language** capable of powering:
